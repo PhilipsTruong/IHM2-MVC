@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fil d’actualité')}"></head>
+<body class="page-app">
+<nav th:replace="~{fragments/layout :: navbar('feed')}"></nav>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="container-xl py-4">
+    <div class="row g-4">
+
+        <!-- ===================== Colonne gauche : résumé du profil ===================== -->
+        <aside class="col-lg-3 d-none d-lg-block" aria-label="Mon profil">
+            <div class="card carte-resume sticky-colonne">
+                <div class="resume-bandeau"></div>
+                <div class="card-body text-center pt-0">
+                    <a th:href="@{/profil/{id}(id=${moi.id})}" class="d-inline-block resume-avatar">
+                        <th:block th:replace="~{fragments/layout :: avatar(${moi}, 'lg')}"></th:block>
+                    </a>
+                    <h2 class="h6 mt-2 mb-1">
+                        <a class="lien-nom" th:href="@{/profil/{id}(id=${moi.id})}" th:text="${moi.nomComplet}">Nom</a>
+                    </h2>
+                    <span th:replace="~{fragments/layout :: badge-statut(${moi})}"></span>
+                    <p class="small text-muted mt-2 mb-3" th:text="${moi.sousTitre}">Sous-titre</p>
+                    <ul class="list-unstyled small text-start resume-stats mb-3">
+                        <li><span>Mes publications</span><strong th:text="${nbPublicationsMoi}">0</strong></li>
+                        <li><span>Messages non lus</span><strong th:text="${nbMessagesNonLus}">0</strong></li>
+                    </ul>
+                    <a th:href="@{/profil/{id}(id=${moi.id})}" class="btn btn-sm btn-outline-uga w-100">Voir mon profil</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===================== Colonne centrale : fil d'actualité ===================== -->
+        <section class="col-lg-6" aria-labelledby="titre-fil">
+            <h1 id="titre-fil" class="visually-hidden">Fil d’actualité</h1>
+
+            <!-- T5.1 : Créer un post -->
+            <section class="card carte-creation mb-3" aria-labelledby="titre-creation">
+                <div class="card-body">
+                    <h2 id="titre-creation" class="h6 mb-3">
+                        <i class="bi bi-pencil-square text-coral" aria-hidden="true"></i> Créer un post
+                    </h2>
+                    <form id="form-publication" novalidate>
+                        <div class="d-flex gap-2">
+                            <th:block th:replace="~{fragments/layout :: avatar(${moi}, 'md')}"></th:block>
+                            <textarea class="form-control" id="pub-contenu" name="contenu" rows="2" maxlength="3000"
+                                      placeholder="Partager une actualité UGA : offre de stage, événement, conseil…"
+                                      aria-label="Texte de la publication (obligatoire)" data-compteur="pub-compteur"></textarea>
+                        </div>
+                        <div class="text-end small text-muted mt-1"><span id="pub-compteur">0</span> / 3000</div>
+
+                        <!-- Alerte explicite en cas d'erreur (fichier invalide, champ manquant...) -->
+                        <div class="alert alert-danger d-none mt-2 mb-0 py-2 small" id="pub-erreur" role="alert"></div>
+
+                        <!-- Aperçu de l'image choisie -->
+                        <div id="pub-apercu" class="apercu-image d-none mt-2">
+                            <img src="" alt="Aperçu de l’image sélectionnée">
+                            <button type="button" class="btn btn-sm btn-light" id="pub-retirer-image" aria-label="Retirer l’image">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                            <label for="pub-tag" class="visually-hidden">Tag (obligatoire)</label>
+                            <select id="pub-tag" name="tag" class="form-select form-select-sm w-auto">
+                                <option value="">Choisir un tag *</option>
+                                <option th:each="t : ${@referentiel.tags}" th:value="${t}" th:text="${t}">#Stage</option>
+                            </select>
+
+                            <div class="d-flex flex-column">
+                                <label class="btn btn-sm btn-outline-secondary mb-0 label-fichier" for="pub-image">
+                                    <i class="bi bi-image" aria-hidden="true"></i> Ajouter une image
+                                </label>
+                                <input type="file" id="pub-image" name="image" class="visually-hidden"
+                                       accept="image/png,image/jpeg,image/webp" aria-describedby="pub-aide-image">
+                            </div>
+                            <small class="text-muted" id="pub-aide-image">PNG, JPG, WEBP - Max 5 Mo</small>
+
+                            <button type="submit" class="btn btn-uga ms-auto" id="pub-bouton">
+                                <i class="bi bi-send" aria-hidden="true"></i> Publier
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- T2.1 : filtre rapide par tag -->
+            <nav class="filtres-tags mb-3" aria-label="Filtrer les publications par tag">
+                <a th:href="@{/feed}" class="btn btn-sm btn-tag" th:classappend="${tagActif == null} ? 'actif'"
+                   th:aria-current="${tagActif == null} ? 'true'">Tous</a>
+                <a th:each="t : ${@referentiel.tags}" th:href="@{/feed(tag=${t.substring(1)})}"
+                   class="btn btn-sm btn-tag" th:classappend="${tagActif == t} ? 'actif'"
+                   th:aria-current="${tagActif == t} ? 'true'" th:text="${t}">#Stage</a>
+            </nav>
+
+            <!-- Liste des publications (du plus récent au plus ancien) -->
+            <div id="liste-publications" aria-live="polite">
+                <th:block th:each="pub : ${publications}">
+                    <article th:replace="~{fragments/publication :: carte}"></article>
+                </th:block>
+
+                <div th:if="${publications.isEmpty()}" class="etat-vide js-etat-vide">
+                    <i class="bi bi-newspaper" aria-hidden="true"></i>
+                    <p class="fw-semibold mb-1" th:if="${tagActif != null}"
+                       th:text="'Aucune publication ' + ${tagActif} + ' pour le moment.'">Aucune publication.</p>
+                    <p class="fw-semibold mb-1" th:if="${tagActif == null}">Aucune publication pour le moment.</p>
+                    <p class="text-muted">Soyez le premier à partager une actualité avec la communauté UGA !</p>
+                    <a th:if="${tagActif != null}" th:href="@{/feed}" class="btn btn-outline-uga">Voir toutes les publications</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== Colonne droite : suggestions adaptées au statut ===================== -->
+        <aside class="col-lg-3" aria-labelledby="titre-suggestions">
+            <div class="card sticky-colonne">
+                <div class="card-body">
+                    <h2 id="titre-suggestions" class="h6 mb-1"
+                        th:text="${moi.etudiant} ? 'Anciens à contacter' : 'Étudiants à accompagner'">Suggestions</h2>
+                    <p class="small text-muted mb-3"
+                       th:text="${moi.etudiant} ? 'Des anciens de votre filière, idéaux pour un conseil ou un stage.' : 'Partagez votre expérience avec les étudiants de votre filière.'">
+                        Aide</p>
+                    <ul class="list-unstyled mb-0">
+                        <li th:each="s : ${suggestions}" class="d-flex align-items-center gap-2 mb-3">
+                            <th:block th:replace="~{fragments/layout :: avatar(${s}, 'md')}"></th:block>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="lien-nom small d-block text-truncate" th:href="@{/profil/{id}(id=${s.id})}" th:text="${s.nomComplet}">Nom</a>
+                                <span class="small text-muted d-block text-truncate" th:text="${s.sousTitre}">Sous-titre</span>
+                            </div>
+                            <a class="btn btn-sm btn-icone" th:href="@{/messages/{id}(id=${s.id})}"
+                               th:aria-label="'Envoyer un message à ' + ${s.nomComplet}" th:title="'Envoyer un message à ' + ${s.prenom}">
+                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li th:if="${suggestions.isEmpty()}" class="small text-muted">Aucune suggestion pour le moment.</li>
+                    </ul>
+                    <a th:href="@{/reseau}" class="btn btn-sm btn-outline-uga w-100 mt-1">
+                        <i class="bi bi-people" aria-hidden="true"></i> Explorer le Réseau UGA
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<div th:replace="~{fragments/publication :: modale-suppression}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/feed.js}"></script>
+</body>
+</html>

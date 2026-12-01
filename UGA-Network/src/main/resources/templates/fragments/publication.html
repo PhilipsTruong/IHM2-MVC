@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Carte d'une publication. Variables attendues : "pub" (la publication) et "moi" (l'utilisateur connecté).
+  Ce même fragment sert au fil d'actualité, au profil ET au post inséré en JavaScript après publication.
+-->
+<article th:fragment="carte" class="card carte-post mb-3"
+         th:id="'post-' + ${pub.id}" th:data-id="${pub.id}"
+         th:with="aime=${pub.estAimePar(moi.id)}, estAuteur=${pub.auteur.id == moi.id}">
+    <div class="card-body">
+
+        <!-- En-tête : auteur, date, tag, menu d'options -->
+        <header class="d-flex align-items-start gap-2 mb-2">
+            <a th:href="@{/profil/{id}(id=${pub.auteur.id})}" tabindex="-1" aria-hidden="true">
+                <th:block th:replace="~{fragments/layout :: avatar(${pub.auteur}, 'md')}"></th:block>
+            </a>
+            <div class="flex-grow-1 min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a class="lien-nom" th:href="@{/profil/{id}(id=${pub.auteur.id})}" th:text="${pub.auteur.nomComplet}">Nom</a>
+                    <span th:replace="~{fragments/layout :: badge-statut(${pub.auteur})}"></span>
+                </div>
+                <div class="small text-muted text-truncate">
+                    <span th:text="${pub.auteur.sousTitre}">Sous-titre</span> ·
+                    <time th:datetime="${pub.dateCreation}" th:text="${@dates.relative(pub.dateCreation)}">il y a 2 h</time>
+                </div>
+            </div>
+            <a class="badge tag-badge" th:href="@{/feed(tag=${pub.tag.substring(1)})}" th:text="${pub.tag}"
+               th:title="'Voir toutes les publications ' + ${pub.tag}">#Stage</a>
+
+            <!-- Menu "..." visible UNIQUEMENT pour l'auteur (contrôle refait côté serveur) -->
+            <div class="dropdown" th:if="${estAuteur}">
+                <button class="btn btn-sm btn-icone" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Options de la publication">
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <button class="dropdown-item text-danger js-supprimer" type="button" th:data-id="${pub.id}">
+                            <i class="bi bi-trash me-2" aria-hidden="true"></i>Supprimer
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <!-- Contenu -->
+        <p class="post-contenu" th:text="${pub.contenu}">Contenu de la publication</p>
+        <div class="post-image-cadre" th:if="${pub.imageUrl != null}">
+            <img th:src="${pub.imageUrl}" class="post-image" alt="Image jointe à la publication" loading="lazy">
+        </div>
+
+        <!-- Compteurs -->
+        <div class="d-flex justify-content-between small text-muted mt-2 px-1">
+            <span><i class="bi bi-heart-fill text-coral" aria-hidden="true"></i>
+                <span class="js-nb-likes" th:text="${pub.nbLikes}">0</span> J’aime</span>
+            <span><span class="js-nb-commentaires" th:text="${pub.nbCommentaires}">0</span> commentaire(s)</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="post-actions">
+            <button type="button" class="btn btn-action js-like" th:classappend="${aime} ? 'actif'"
+                    th:data-id="${pub.id}" th:aria-pressed="${aime}">
+                <i class="bi" th:classappend="${aime} ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+                J’aime
+            </button>
+            <button type="button" class="btn btn-action js-commenter" th:data-id="${pub.id}">
+                <i class="bi bi-chat" aria-hidden="true"></i> Commenter
+            </button>
+        </div>
+
+        <!-- Commentaires -->
+        <section class="commentaires" aria-label="Commentaires">
+            <ul class="list-unstyled js-liste-commentaires mb-2">
+                <li th:each="c : ${pub.commentaires}" class="commentaire">
+                    <a th:href="@{/profil/{id}(id=${c.utilisateur.id})}" tabindex="-1" aria-hidden="true">
+                        <th:block th:replace="~{fragments/layout :: avatar(${c.utilisateur}, 'sm')}"></th:block>
+                    </a>
+                    <div class="bulle-commentaire">
+                        <div class="d-flex justify-content-between gap-2">
+                            <a class="lien-nom small" th:href="@{/profil/{id}(id=${c.utilisateur.id})}"
+                               th:text="${c.utilisateur.nomComplet}">Nom</a>
+                            <span class="small text-muted" th:text="${@dates.relative(c.dateCreation)}">il y a 1 h</span>
+                        </div>
+                        <div class="small" th:text="${c.contenu}">Commentaire</div>
+                    </div>
+                </li>
+            </ul>
+
+            <form class="js-form-commentaire form-commentaire" th:data-id="${pub.id}" novalidate>
+                <th:block th:replace="~{fragments/layout :: avatar(${moi}, 'sm')}"></th:block>
+                <input type="text" class="form-control form-control-sm" name="contenu" maxlength="1000" autocomplete="off"
+                       placeholder="Écrire un commentaire… (Entrée pour publier)" aria-label="Votre commentaire">
+                <button class="btn btn-sm btn-uga" type="submit" aria-label="Publier le commentaire">
+                    <i class="bi bi-send" aria-hidden="true"></i>
+                </button>
+            </form>
+        </section>
+    </div>
+</article>
+
+<!-- Modale de confirmation de suppression (Contrôle explicite : aucune suppression sans confirmation) -->
+<div th:fragment="modale-suppression" class="modal fade" id="modale-suppression" tabindex="-1"
+     aria-labelledby="titre-modale-suppression" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="titre-modale-suppression">
+                    <i class="bi bi-exclamation-triangle text-danger me-1" aria-hidden="true"></i>Supprimer la publication
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                Êtes-vous sûr de vouloir supprimer cette publication ? Cette action est irréversible.
+                <p class="small text-muted mb-0 mt-2">Les mentions J’aime et les commentaires associés seront aussi supprimés.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="btn-confirmer-suppression">
+                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Oui, supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
