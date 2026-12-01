@@ -1,0 +1,233 @@
+/* =========================================================
+   UGA Network - Charte graphique unique (Homogénéité)
+   Bleu marine #1E293B  ·  Orange corail #E84E1B
+   ========================================================= */
+
+:root {
+    --uga-marine: #1E293B;
+    --uga-marine-clair: #334155;
+    --uga-corail: #E84E1B;
+    --uga-corail-fonce: #C63F12;
+    --uga-corail-pale: #FDECE6;
+    --uga-fond: #F1F5F9;
+    --uga-bordure: #E2E8F0;
+    --uga-texte: #0F172A;
+    --uga-etudiant: #2563EB;
+    --uga-etudiant-pale: #DBEAFE;
+    --uga-rayon: .85rem;
+    --uga-ombre: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .05);
+    --bs-link-color: var(--uga-marine);
+    --bs-link-color-rgb: 30, 41, 59;
+    --bs-link-hover-color: var(--uga-corail);
+    --bs-link-hover-color-rgb: 232, 78, 27;
+}
+
+body.page-app {
+    background: var(--uga-fond);
+    color: var(--uga-texte);
+    padding-top: 64px; /* hauteur de la barre de navigation fixe */
+    min-height: 100vh;
+}
+
+.min-w-0 { min-width: 0; }
+.text-coral { color: var(--uga-corail) !important; }
+.requis { color: #DC2626; font-weight: 600; }
+
+/* Focus clavier bien visible (accessibilité) */
+:focus-visible {
+    outline: 3px solid rgba(232, 78, 27, .55) !important;
+    outline-offset: 2px;
+}
+
+/* ---------------- Barre de navigation ---------------- */
+.navbar-uga {
+    background: var(--uga-marine);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .25);
+    min-height: 64px;
+}
+.navbar-uga .nav-link { color: rgba(255, 255, 255, .8); border-radius: .5rem; padding: .45rem .7rem !important; }
+.navbar-uga .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.navbar-uga .nav-link.active { color: #fff; background: rgba(232, 78, 27, .22); box-shadow: inset 0 -2px 0 var(--uga-corail); }
+
+.brand-logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--uga-corail); color: #fff; font-weight: 800; letter-spacing: .5px;
+    border-radius: .5rem; padding: .15rem .45rem; font-size: .95rem;
+}
+.brand-logo-grand { font-size: 2rem; padding: .4rem 1rem; width: max-content; }
+
+.nav-recherche { position: relative; width: 100%; max-width: 320px; }
+.nav-recherche .bi-search { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: .85rem; }
+.nav-recherche input { padding-left: 2rem; background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; border-radius: 2rem; }
+.nav-recherche input::placeholder { color: #94A3B8; }
+.nav-recherche input:focus { background: #fff; color: var(--uga-texte); }
+
+.badge-nav {
+    position: absolute; top: -.55rem; right: -.75rem;
+    font-size: .65rem; padding: .25em .45em; border: 2px solid var(--uga-marine);
+}
+
+.menu-notifications { width: 340px; max-height: 420px; overflow-y: auto; }
+.notification-item { white-space: normal; font-size: .875rem; border-left: 3px solid transparent; }
+.notification-item.non-lue { background: var(--uga-corail-pale); border-left-color: var(--uga-corail); }
+
+/* ---------------- Boutons ---------------- */
+.btn-uga {
+    --bs-btn-bg: var(--uga-corail); --bs-btn-border-color: var(--uga-corail); --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--uga-corail-fonce); --bs-btn-hover-border-color: var(--uga-corail-fonce); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--uga-corail-fonce); --bs-btn-active-border-color: var(--uga-corail-fonce); --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--uga-corail); --bs-btn-disabled-border-color: var(--uga-corail);
+    font-weight: 600;
+}
+.btn-coral { background: var(--uga-corail); color: #fff; font-weight: 600; }
+.btn-coral:hover { background: var(--uga-corail-fonce); color: #fff; }
+.btn-outline-uga {
+    --bs-btn-color: var(--uga-marine); --bs-btn-border-color: #CBD5E1;
+    --bs-btn-hover-bg: var(--uga-marine); --bs-btn-hover-border-color: var(--uga-marine); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--uga-marine); --bs-btn-active-border-color: var(--uga-marine); --bs-btn-active-color: #fff;
+}
+.btn-icone { color: #64748B; border-radius: 50%; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.btn-icone:hover { background: var(--uga-fond); color: var(--uga-marine); }
+.btn-au-dessus { position: relative; z-index: 2; }
+
+.label-fichier { cursor: pointer; }
+input[type="file"].visually-hidden:focus-visible + .label-fichier,
+.label-fichier:focus-within { outline: 3px solid rgba(232, 78, 27, .55); }
+
+/* ---------------- Cartes ---------------- */
+.card { border: 1px solid var(--uga-bordure); border-radius: var(--uga-rayon); box-shadow: var(--uga-ombre); }
+.sticky-colonne { position: sticky; top: 84px; }
+.section-titre { color: var(--uga-marine); font-weight: 700; margin-bottom: .9rem; }
+.section-titre .bi { color: var(--uga-corail); }
+.lien-nom { color: var(--uga-texte); font-weight: 600; text-decoration: none; }
+.lien-nom:hover { color: var(--uga-corail); text-decoration: underline; }
+
+/* ---------------- Avatars ---------------- */
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.avatar-initiales { font-weight: 700; color: #fff; user-select: none; }
+.avatar-etudiant { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
+.avatar-ancien { background: linear-gradient(135deg, #F97316, var(--uga-corail-fonce)); }
+.avatar-xs { width: 28px; height: 28px; font-size: .7rem; }
+.avatar-sm { width: 32px; height: 32px; font-size: .75rem; }
+.avatar-md { width: 44px; height: 44px; font-size: .95rem; }
+.avatar-lg { width: 72px; height: 72px; font-size: 1.5rem; }
+.avatar-xl { width: 112px; height: 112px; font-size: 2.3rem; border: 4px solid #fff; box-shadow: var(--uga-ombre); }
+
+/* ---------------- Badges ---------------- */
+.badge-statut { font-weight: 600; font-size: .7rem; border-radius: 2rem; padding: .3em .65em; }
+.badge-etudiant { background: var(--uga-etudiant-pale); color: #1E40AF; }
+.badge-ancien { background: var(--uga-corail-pale); color: #9A3412; }
+.tag-badge { background: var(--uga-marine); color: #fff; text-decoration: none; font-weight: 600; border-radius: 2rem; padding: .35em .75em; }
+.tag-badge:hover { background: var(--uga-corail); color: #fff; }
+.badge-competence { background: #fff; color: var(--uga-marine); border: 1px solid #CBD5E1; font-weight: 500; font-size: .8rem; padding: .45em .8em; border-radius: 2rem; }
+.badge-option { background: var(--uga-etudiant-pale); color: #1E40AF; font-weight: 600; }
+
+/* ---------------- Fil d'actualité ---------------- */
+.carte-resume { overflow: hidden; }
+.resume-bandeau { height: 64px; background: linear-gradient(120deg, var(--uga-marine), var(--uga-marine-clair) 60%, var(--uga-corail)); }
+.resume-avatar { margin-top: -36px; border-radius: 50%; border: 4px solid #fff; }
+.resume-stats li { display: flex; justify-content: space-between; padding: .35rem 0; border-top: 1px solid var(--uga-bordure); }
+
+.carte-creation textarea { resize: vertical; border-radius: .75rem; }
+.apercu-image { position: relative; display: inline-block; }
+.apercu-image img { max-height: 180px; max-width: 100%; border-radius: .6rem; border: 1px solid var(--uga-bordure); }
+.apercu-image button { position: absolute; top: .4rem; right: .4rem; border-radius: 50%; }
+
+.filtres-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.btn-tag { background: #fff; border: 1px solid var(--uga-bordure); color: var(--uga-marine); border-radius: 2rem; font-weight: 500; }
+.btn-tag:hover { border-color: var(--uga-marine); color: var(--uga-marine); }
+.btn-tag.actif { background: var(--uga-marine); border-color: var(--uga-marine); color: #fff; }
+
+.carte-post { scroll-margin-top: 84px; transition: box-shadow .3s, opacity .3s, transform .3s; }
+.carte-post:target, .carte-post.nouveau { box-shadow: 0 0 0 3px rgba(232, 78, 27, .45), var(--uga-ombre); }
+.carte-post.disparition { opacity: 0; transform: scale(.97); }
+.post-contenu { white-space: pre-line; margin-bottom: .75rem; line-height: 1.55; }
+.post-image-cadre { background: #0F172A0D; border-radius: .7rem; text-align: center; overflow: hidden; }
+.post-image { max-width: 100%; max-height: 480px; object-fit: contain; display: inline-block; }
+
+.post-actions { display: flex; gap: .25rem; border-top: 1px solid var(--uga-bordure); border-bottom: 1px solid var(--uga-bordure); margin: .6rem 0; padding: .25rem 0; }
+.btn-action { flex: 1; color: #475569; font-weight: 600; border: 0; border-radius: .5rem; }
+.btn-action:hover { background: var(--uga-fond); color: var(--uga-marine); }
+.btn-action.actif, .btn-action.actif:hover { color: var(--uga-corail); }
+.btn-action .bi-heart-fill { animation: battement .3s ease; }
+@keyframes battement { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+.commentaire { display: flex; gap: .5rem; margin-bottom: .5rem; animation: apparition .3s ease; }
+.bulle-commentaire { background: var(--uga-fond); border-radius: 0 .8rem .8rem .8rem; padding: .45rem .75rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.form-commentaire { display: flex; gap: .5rem; align-items: center; }
+.form-commentaire input { border-radius: 2rem; }
+.form-commentaire .btn { border-radius: 50%; width: 2rem; height: 2rem; padding: 0; flex-shrink: 0; }
+@keyframes apparition { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.etat-vide { background: #fff; border: 2px dashed #CBD5E1; border-radius: var(--uga-rayon); text-align: center; padding: 2.5rem 1.5rem; }
+.etat-vide > .bi { font-size: 2.5rem; color: #94A3B8; display: block; margin-bottom: .75rem; }
+
+/* ---------------- Réseau UGA ---------------- */
+.groupe-statut .btn { font-size: .78rem; }
+.groupe-statut .btn-check:checked + .btn { background: var(--uga-marine); color: #fff; border-color: var(--uga-marine); }
+.bandeau-resultats {
+    background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; border-radius: .7rem;
+    padding: .6rem 1rem; margin-bottom: 1rem; font-size: .95rem;
+}
+.carte-profil { transition: transform .15s, box-shadow .15s; }
+.carte-profil:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+#zone-resultats.chargement { opacity: .5; pointer-events: none; transition: opacity .15s; }
+
+/* ---------------- Profil ---------------- */
+.carte-profil-entete { overflow: hidden; }
+.profil-bandeau { height: 130px; background: linear-gradient(120deg, var(--uga-marine), var(--uga-marine-clair) 55%, var(--uga-corail)); }
+.profil-identite { margin-top: -56px; }
+.texte-bio { white-space: pre-line; }
+.liste-parcours dt { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #64748B; font-weight: 600; }
+.liste-parcours dd { margin-bottom: .7rem; }
+.icone-entreprise { width: 48px; height: 48px; border-radius: .7rem; background: var(--uga-corail-pale); color: var(--uga-corail); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+.puce-competence { display: inline-flex; align-items: center; gap: .35rem; }
+.puce-competence button { border: 0; background: transparent; color: #64748B; padding: 0 .1rem; line-height: 1; }
+.puce-competence button:hover { color: #DC2626; }
+
+/* ---------------- Messagerie ---------------- */
+.carte-messagerie { height: calc(100vh - 64px - 3rem); min-height: 480px; overflow: hidden; }
+.colonne-conversations { border-right: 1px solid var(--uga-bordure); display: flex; flex-direction: column; height: 100%; }
+.liste-conversations { overflow-y: auto; flex: 1; }
+.conversation { display: flex; gap: .65rem; align-items: center; border-left: 3px solid transparent; }
+.conversation.active-conversation { background: var(--uga-corail-pale); border-left-color: var(--uga-corail); }
+.colonne-discussion { display: flex; flex-direction: column; height: 100%; }
+.zone-messages { flex: 1; overflow-y: auto; padding: 1rem; background: #F8FAFC; display: flex; flex-direction: column; gap: .5rem; }
+.message { display: flex; flex-direction: column; max-width: 75%; animation: apparition .25s ease; }
+.message-moi { align-self: flex-end; align-items: flex-end; }
+.message-autre { align-self: flex-start; align-items: flex-start; }
+.bulle-message { padding: .55rem .85rem; border-radius: 1rem; white-space: pre-line; overflow-wrap: anywhere; }
+.message-moi .bulle-message { background: var(--uga-marine); color: #fff; border-bottom-right-radius: .25rem; }
+.message-autre .bulle-message { background: #fff; border: 1px solid var(--uga-bordure); border-bottom-left-radius: .25rem; }
+.heure-message { font-size: .7rem; color: #94A3B8; margin-top: .15rem; }
+.zone-saisie { display: flex; gap: .5rem; align-items: flex-end; padding: .75rem 1rem .25rem; border-top: 1px solid var(--uga-bordure); }
+.zone-saisie textarea { resize: none; max-height: 140px; border-radius: 1rem; }
+
+@media (max-width: 767.98px) {
+    .carte-messagerie { height: auto; }
+    .colonne-conversations { height: auto; max-height: 260px; border-right: 0; border-bottom: 1px solid var(--uga-bordure); }
+    .colonne-discussion { height: 70vh; }
+}
+
+/* ---------------- Formulaires (inscription / connexion) ---------------- */
+.page-auth main { max-width: 1100px; }
+.carte-auth { border-top: 4px solid var(--uga-corail); }
+.carte-choix {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem;
+    padding: 1rem; border: 2px solid var(--uga-bordure); border-radius: .8rem; cursor: pointer; background: #fff;
+    transition: border-color .15s, background .15s; height: 100%;
+}
+.carte-choix .bi { font-size: 1.6rem; color: var(--uga-marine); }
+.carte-choix:hover { border-color: #94A3B8; }
+.btn-check:checked + .carte-choix { border-color: var(--uga-corail); background: var(--uga-corail-pale); }
+.btn-check:checked + .carte-choix .bi { color: var(--uga-corail); }
+.btn-check:focus-visible + .carte-choix { outline: 3px solid rgba(232, 78, 27, .55); }
+.btn-option { border: 1px solid #CBD5E1; background: #fff; border-radius: 2rem; }
+.btn-check:checked + .btn-option { background: var(--uga-marine); border-color: var(--uga-marine); color: #fff; }
+.bloc-dynamique { animation: apparition .25s ease; background: #F8FAFC; border: 1px solid var(--uga-bordure); border-radius: .8rem; padding: 1rem; }
+
+/* ---------------- Toasts ---------------- */
+#zone-toasts { top: 72px; z-index: 1090; }
+
+/* ---------------- Page d'erreur ---------------- */
+.page-erreur { padding-top: 0; }
