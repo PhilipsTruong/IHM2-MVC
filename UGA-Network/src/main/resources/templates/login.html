@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body class="page-app page-auth">
+<nav th:replace="~{fragments/layout :: navbar('login')}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center g-4">
+
+        <!-- Formulaire de connexion -->
+        <div class="col-md-7 col-lg-5">
+            <div class="card carte-auth">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-1">Bon retour sur UGA Network</h1>
+                    <p class="text-muted mb-4">Le réseau des étudiants et anciens diplômés de l’Université Grenoble Alpes.</p>
+
+                    <!-- Message flash de succès (vert) après l'inscription -->
+                    <div th:if="${succes != null}" class="alert alert-success d-flex gap-2" role="alert">
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span th:text="${succes}">Compte créé</span>
+                    </div>
+                    <div th:if="${info != null}" class="alert alert-info d-flex gap-2" role="status">
+                        <i class="bi bi-info-circle-fill" aria-hidden="true"></i><span th:text="${info}">Info</span>
+                    </div>
+                    <div th:if="${erreur != null}" class="alert alert-danger d-flex gap-2" role="alert">
+                        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span th:text="${erreur}">Erreur</span>
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Adresse email <span class="requis">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required autofocus
+                                   th:value="${emailSaisi}" autocomplete="username"
+                                   placeholder="Ex : prenom.nom@etu.univ-grenoble-alpes.fr">
+                        </div>
+                        <div class="mb-4">
+                            <label for="motDePasse" class="form-label">Mot de passe <span class="requis">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="motDePasse" name="motDePasse" required
+                                       autocomplete="current-password" placeholder="Votre mot de passe">
+                                <button class="btn btn-outline-secondary" type="button" data-afficher-mdp="motDePasse"
+                                        aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-uga w-100">Se connecter</button>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+                        Pas encore de compte ? <a th:href="@{/register}" class="fw-semibold">Créer un compte</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connexion rapide en 1 clic (comptes de démonstration) -->
+        <div class="col-md-7 col-lg-5" th:if="${comptesDemo != null and !comptesDemo.isEmpty()}">
+            <div class="card carte-auth">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-1"><i class="bi bi-lightning-charge-fill text-coral" aria-hidden="true"></i> Connexion rapide</h2>
+                    <p class="text-muted small mb-3">Comptes de démonstration pour la soutenance (mot de passe : <code>1234</code>).</p>
+                    <div class="list-group">
+                        <form th:each="c : ${comptesDemo}" th:action="@{/login}" method="post" class="m-0">
+                            <input type="hidden" name="email" th:value="${c.email}">
+                            <input type="hidden" name="motDePasse" value="1234">
+                            <button type="submit" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                                <th:block th:replace="~{fragments/layout :: avatar(${c}, 'md')}"></th:block>
+                                <span class="flex-grow-1 text-start min-w-0">
+                                    <span class="d-block fw-semibold" th:text="${c.nomComplet}">Nom</span>
+                                    <span class="d-block small text-muted text-truncate" th:text="${c.sousTitre}">Sous-titre</span>
+                                </span>
+                                <span th:replace="~{fragments/layout :: badge-statut(${c})}"></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscription')}"></head>
+<body class="page-app page-auth">
+<nav th:replace="~{fragments/layout :: navbar('register')}"></nav>
+
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card carte-auth">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h4 mb-1">Rejoindre UGA Network</h1>
+                    <p class="text-muted">Les champs marqués d’un <span class="requis">*</span> sont obligatoires.</p>
+
+                    <div th:if="${#fields.hasErrors('${form.*}')}" class="alert alert-danger d-flex gap-2" role="alert">
+                        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                        <span>Certains champs sont à compléter ou à corriger : ils sont indiqués en rouge ci-dessous.</span>
+                    </div>
+
+                    <form th:action="@{/register}" th:object="${form}" method="post" novalidate id="form-inscription">
+
+                        <!-- ===== Informations personnelles ===== -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 section-titre"><i class="bi bi-person" aria-hidden="true"></i> Informations personnelles</legend>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="prenom" class="form-label">Prénom <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="prenom" th:field="*{prenom}" placeholder="Ex : Léa"
+                                           th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'" autocomplete="given-name">
+                                    <div class="invalid-feedback" th:errors="*{prenom}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="nom" class="form-label">Nom <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="nom" th:field="*{nom}" placeholder="Ex : Moreau"
+                                           th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'" autocomplete="family-name">
+                                    <div class="invalid-feedback" th:errors="*{nom}"></div>
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="email" class="form-label">Adresse email <span class="requis">*</span></label>
+                                    <input type="email" class="form-control" id="email" th:field="*{email}"
+                                           placeholder="Ex : prenom.nom@etu.univ-grenoble-alpes.fr"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" autocomplete="email">
+                                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="motDePasse" class="form-label">Mot de passe <span class="requis">*</span></label>
+                                    <div class="input-group has-validation">
+                                        <input type="password" class="form-control" id="motDePasse" th:field="*{motDePasse}"
+                                               placeholder="4 caractères minimum" autocomplete="new-password"
+                                               th:classappend="${#fields.hasErrors('motDePasse')} ? 'is-invalid'">
+                                        <button class="btn btn-outline-secondary" type="button" data-afficher-mdp="motDePasse"
+                                                aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                        <div class="invalid-feedback" th:errors="*{motDePasse}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- ===== Statut (boutons radio) ===== -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 section-titre"><i class="bi bi-signpost-split" aria-hidden="true"></i> Votre statut <span class="requis">*</span></legend>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <input type="radio" class="btn-check" id="statut-etudiant" th:field="*{statut}" value="ETUDIANT">
+                                    <label class="carte-choix" for="statut-etudiant">
+                                        <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                                        <span class="fw-semibold">Étudiant actuel</span>
+                                        <small class="text-muted">Je suis inscrit(e) à l’UGA</small>
+                                    </label>
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="radio" class="btn-check" id="statut-ancien" th:field="*{statut}" value="ANCIEN_DIPLOME">
+                                    <label class="carte-choix" for="statut-ancien">
+                                        <i class="bi bi-briefcase" aria-hidden="true"></i>
+                                        <span class="fw-semibold">Ancien diplômé</span>
+                                        <small class="text-muted">J’ai obtenu mon diplôme à l’UGA</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="text-danger small mt-2" th:if="${#fields.hasErrors('statut')}" th:errors="*{statut}"></div>
+                        </fieldset>
+
+                        <!-- ===== Parcours académique ===== -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 section-titre"><i class="bi bi-building" aria-hidden="true"></i> Parcours académique UGA</legend>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="filiere" class="form-label">Filière <span class="requis">*</span></label>
+                                    <select class="form-select" id="filiere" th:field="*{filiere}"
+                                            th:classappend="${#fields.hasErrors('filiere')} ? 'is-invalid'">
+                                        <option value="">Choisir une filière…</option>
+                                        <option th:each="f : ${@referentiel.filieres}" th:value="${f}" th:text="${f}">Informatique</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{filiere}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="anneePromotion" class="form-label">
+                                        <span id="label-annee">Année de promotion</span> <span class="requis">*</span>
+                                    </label>
+                                    <select class="form-select" id="anneePromotion" th:field="*{anneePromotion}"
+                                            th:classappend="${#fields.hasErrors('anneePromotion')} ? 'is-invalid'"
+                                            aria-describedby="aide-annee">
+                                        <option value="">Choisir une année…</option>
+                                        <option th:each="a : ${@referentiel.annees}" th:value="${a}" th:text="${a}">2026</option>
+                                    </select>
+                                    <div class="form-text" id="aide-annee">Année de fin d’études (prévue ou obtenue).</div>
+                                    <div class="invalid-feedback" th:errors="*{anneePromotion}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <span class="form-label d-block" id="label-options">Options suivies <span class="requis">*</span></span>
+                                    <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="label-options">
+                                        <th:block th:each="o, iter : ${@referentiel.options}">
+                                            <!-- name/checked écrits à la main (th:field ajouterait un champ caché qui casse le style Bootstrap) -->
+                                            <input type="checkbox" class="btn-check" name="options" th:id="'option-' + ${iter.index}"
+                                                   th:value="${o}" th:checked="${form.options != null and form.options.contains(o)}">
+                                            <label class="btn btn-sm btn-option" th:for="'option-' + ${iter.index}" th:text="${o}">IHM</label>
+                                        </th:block>
+                                    </div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('options')}" th:errors="*{options}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="professeurReferent" class="form-label">Professeur référent <span class="requis">*</span></label>
+                                    <select class="form-select" id="professeurReferent" th:field="*{professeurReferent}"
+                                            th:classappend="${#fields.hasErrors('professeurReferent')} ? 'is-invalid'">
+                                        <option value="">Choisir un professeur… (ex : M. Dupont)</option>
+                                        <option th:each="p : ${@referentiel.professeurs}" th:value="${p}" th:text="${p}">M. Dupont</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{professeurReferent}"></div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Aide affichée tant qu'aucun statut n'est choisi (Guidage) -->
+                        <div id="aide-statut" class="alert alert-light border small">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                            Sélectionnez votre statut ci-dessus pour afficher les champs adaptés à votre situation.
+                        </div>
+
+                        <!-- ===== Champs spécifiques "Étudiant actuel" ===== -->
+                        <fieldset id="champs-etudiant" class="mb-4 bloc-dynamique d-none">
+                            <legend class="h6 section-titre"><i class="bi bi-mortarboard" aria-hidden="true"></i> Votre année en cours</legend>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="niveauEtude" class="form-label">Année d’étude en cours <span class="requis">*</span></label>
+                                    <select class="form-select" id="niveauEtude" th:field="*{niveauEtude}"
+                                            th:classappend="${#fields.hasErrors('niveauEtude')} ? 'is-invalid'">
+                                        <option value="">Choisir…</option>
+                                        <option th:each="n : ${@referentiel.niveaux}" th:value="${n}" th:text="${n}">M2</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{niveauEtude}"></div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- ===== Champs spécifiques "Ancien diplômé" ===== -->
+                        <fieldset id="champs-ancien" class="mb-4 bloc-dynamique d-none">
+                            <legend class="h6 section-titre"><i class="bi bi-briefcase" aria-hidden="true"></i> Votre situation professionnelle</legend>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="entrepriseActuelle" class="form-label">Entreprise actuelle <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="entrepriseActuelle" th:field="*{entrepriseActuelle}"
+                                           placeholder="Ex : Capgemini" autocomplete="organization"
+                                           th:classappend="${#fields.hasErrors('entrepriseActuelle')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{entrepriseActuelle}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="posteActuel" class="form-label">Poste actuel <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="posteActuel" th:field="*{posteActuel}"
+                                           placeholder="Ex : Développeur Java" autocomplete="organization-title"
+                                           th:classappend="${#fields.hasErrors('posteActuel')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{posteActuel}"></div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-sm-center">
+                            <a th:href="@{/login}">Déjà inscrit ? Se connecter</a>
+                            <button type="submit" class="btn btn-uga px-4"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Créer mon compte</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/register.js}"></script>
+</body>
+</html>
