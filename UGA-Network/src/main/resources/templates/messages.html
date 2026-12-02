@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Messages')}"></head>
+<body class="page-app">
+<nav th:replace="~{fragments/layout :: navbar('messages')}"></nav>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="container-xl py-4">
+    <div class="card carte-messagerie">
+        <div class="row g-0 h-100">
+
+            <!-- ===================== Colonne gauche : conversations ===================== -->
+            <aside class="col-md-4 col-lg-3 colonne-conversations" aria-labelledby="titre-conversations">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h1 id="titre-conversations" class="h5 mb-0">Messages</h1>
+                    <a th:href="@{/reseau}" class="btn btn-sm btn-outline-uga" title="Trouver un membre à contacter">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Nouveau
+                    </a>
+                </div>
+                <div class="list-group list-group-flush liste-conversations">
+                    <a th:each="c : ${conversations}" th:href="@{/messages/{id}(id=${c.interlocuteur.id})}"
+                       class="list-group-item list-group-item-action conversation"
+                       th:classappend="${interlocuteur != null and c.interlocuteur.id == interlocuteur.id} ? 'active-conversation'"
+                       th:aria-current="${interlocuteur != null and c.interlocuteur.id == interlocuteur.id} ? 'true'"
+                       th:data-interlocuteur="${c.interlocuteur.id}">
+                        <th:block th:replace="~{fragments/layout :: avatar(${c.interlocuteur}, 'md')}"></th:block>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="fw-semibold text-truncate" th:text="${c.interlocuteur.nomComplet}">Nom</span>
+                                <small class="text-muted text-nowrap" th:if="${c.dernierMessage != null}"
+                                       th:text="${@dates.court(c.dernierMessage.dateEnvoi)}">21:50</small>
+                            </div>
+                            <div class="d-flex justify-content-between gap-2">
+                                <small class="text-muted text-truncate js-apercu" th:text="${c.apercu}">Aperçu</small>
+                                <span class="badge rounded-pill bg-danger" th:if="${c.nbNonLus > 0}" th:text="${c.nbNonLus}">1</span>
+                            </div>
+                        </div>
+                    </a>
+                    <div th:if="${conversations.isEmpty()}" class="p-4 text-center text-muted small">
+                        Aucune conversation pour l’instant.<br>
+                        Trouvez un membre dans le <a th:href="@{/reseau}">Réseau UGA</a> puis cliquez sur « Envoyer un message ».
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ===================== Colonne droite : discussion active ===================== -->
+            <section class="col-md-8 col-lg-9 colonne-discussion" aria-label="Discussion">
+                <th:block th:if="${interlocuteur != null}">
+                    <header class="p-3 border-bottom d-flex align-items-center gap-2">
+                        <th:block th:replace="~{fragments/layout :: avatar(${interlocuteur}, 'md')}"></th:block>
+                        <div class="min-w-0">
+                            <a class="lien-nom d-block" th:href="@{/profil/{id}(id=${interlocuteur.id})}" th:text="${interlocuteur.nomComplet}">Nom</a>
+                            <small class="text-muted d-block text-truncate" th:text="${interlocuteur.sousTitre}">Sous-titre</small>
+                        </div>
+                    </header>
+
+                    <div class="zone-messages" id="zone-messages" aria-live="polite"
+                         th:data-interlocuteur="${interlocuteur.id}"
+                         th:data-dernier-id="${messages.isEmpty()} ? 0 : ${messages[messages.size() - 1].id}">
+                        <div th:if="${messages.isEmpty()}" class="text-center text-muted small my-4 js-conversation-vide">
+                            <i class="bi bi-chat-heart fs-3 d-block mb-2" aria-hidden="true"></i>
+                            Démarrez la conversation avec <span th:text="${interlocuteur.prenom}">Prénom</span> :
+                            présentez-vous et expliquez ce que vous recherchez (conseil, stage, mentorat…).
+                        </div>
+                        <div th:each="m : ${messages}" class="message"
+                             th:classappend="${m.emetteur.id == moi.id} ? 'message-moi' : 'message-autre'" th:data-id="${m.id}">
+                            <div class="bulle-message" th:text="${m.contenu}">Message</div>
+                            <small class="heure-message" th:text="${@dates.complet(m.dateEnvoi)}">21:50</small>
+                        </div>
+                    </div>
+
+                    <form id="form-message" class="zone-saisie" novalidate>
+                        <label for="message-contenu" class="visually-hidden">Votre message</label>
+                        <textarea id="message-contenu" class="form-control" rows="1" maxlength="2000"
+                                  placeholder="Écrire un message…" aria-describedby="aide-message"></textarea>
+                        <button class="btn btn-uga" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i>Envoyer</button>
+                    </form>
+                    <small class="text-muted px-3 pb-2 d-block" id="aide-message">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</small>
+                </th:block>
+
+                <div th:if="${interlocuteur == null}" class="m-auto text-center text-muted p-5">
+                    <i class="bi bi-chat-dots fs-1 d-block mb-2" aria-hidden="true"></i>
+                    Sélectionnez une conversation ou contactez un membre depuis le Réseau UGA.
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/messages.js}"></script>
+</body>
+</html>
