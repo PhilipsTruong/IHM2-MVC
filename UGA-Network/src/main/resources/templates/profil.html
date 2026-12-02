@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${profil.nomComplet})}"></head>
+<body class="page-app">
+<nav th:replace="~{fragments/layout :: navbar('profil')}"></nav>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="container-xl py-4">
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- ===== En-tête du profil ===== -->
+            <section class="card carte-profil-entete mb-4" aria-labelledby="nom-profil">
+                <div class="profil-bandeau"></div>
+                <div class="card-body pt-0">
+                    <div class="d-flex flex-column flex-md-row align-items-md-end gap-3 profil-identite">
+                        <th:block th:replace="~{fragments/layout :: avatar(${profil}, 'xl')}"></th:block>
+                        <div class="flex-grow-1">
+                            <h1 id="nom-profil" class="h3 mb-1" th:text="${profil.nomComplet}">Nom</h1>
+                            <p class="mb-2 text-muted" th:text="${profil.sousTitre}">Sous-titre</p>
+                            <span th:replace="~{fragments/layout :: badge-statut(${profil})}"></span>
+                        </div>
+                        <!-- Action principale, toujours au même endroit (en haut à droite) -->
+                        <div class="d-flex gap-2">
+                            <a th:if="${estMoi}" th:href="@{/profil/edit}" class="btn btn-uga">
+                                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Éditer le profil
+                            </a>
+                            <a th:unless="${estMoi}" th:href="@{/messages/{id}(id=${profil.id})}" class="btn btn-uga">
+                                <i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Envoyer un message
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <!-- ===== À propos ===== -->
+                    <section class="card mb-4" aria-labelledby="titre-apropos">
+                        <div class="card-body">
+                            <h2 id="titre-apropos" class="h6 section-titre"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> À propos</h2>
+                            <p class="mb-0 texte-bio" th:if="${profil.bio != null}" th:text="${profil.bio}">Bio</p>
+                            <p class="mb-0 text-muted fst-italic" th:if="${profil.bio == null}">
+                                <th:block th:if="${estMoi}">Ajoutez une courte bio pour vous présenter aux autres membres.</th:block>
+                                <th:block th:unless="${estMoi}">Ce membre n’a pas encore rédigé de présentation.</th:block>
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- ===== Expérience professionnelle (anciens) ===== -->
+                    <section class="card mb-4" th:if="${profil.ancien}" aria-labelledby="titre-experience">
+                        <div class="card-body">
+                            <h2 id="titre-experience" class="h6 section-titre"><i class="bi bi-briefcase" aria-hidden="true"></i> Expérience actuelle</h2>
+                            <div class="d-flex gap-3 align-items-center">
+                                <div class="icone-entreprise" aria-hidden="true"><i class="bi bi-building"></i></div>
+                                <div>
+                                    <div class="fw-semibold" th:text="${profil.posteActuel ?: 'Poste non renseigné'}">Poste</div>
+                                    <div class="text-muted" th:text="${profil.entrepriseActuelle ?: 'Entreprise non renseignée'}">Entreprise</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ===== Compétences ===== -->
+                    <section class="card mb-4" aria-labelledby="titre-competences">
+                        <div class="card-body">
+                            <h2 id="titre-competences" class="h6 section-titre"><i class="bi bi-stars" aria-hidden="true"></i> Compétences</h2>
+                            <div class="d-flex flex-wrap gap-2" th:unless="${profil.listeCompetences.isEmpty()}">
+                                <span class="badge badge-competence" th:each="c : ${profil.listeCompetences}" th:text="${c}">Java</span>
+                            </div>
+                            <p class="text-muted fst-italic mb-0" th:if="${profil.listeCompetences.isEmpty()}">Aucune compétence renseignée.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-md-5">
+                    <!-- ===== Parcours académique UGA ===== -->
+                    <section class="card mb-4" aria-labelledby="titre-parcours" th:if="${profil.parcours != null}">
+                        <div class="card-body">
+                            <h2 id="titre-parcours" class="h6 section-titre"><i class="bi bi-mortarboard" aria-hidden="true"></i> Parcours académique UGA</h2>
+                            <dl class="liste-parcours mb-0">
+                                <dt>Filière</dt>
+                                <dd th:text="${profil.parcours.filiere}">Informatique</dd>
+                                <dt th:text="${profil.ancien} ? 'Promotion (diplôme)' : 'Promotion'">Promotion</dt>
+                                <dd th:text="${profil.parcours.anneePromotion}">2023</dd>
+                                <th:block th:if="${profil.parcours.niveauEtude != null}">
+                                    <dt>Année en cours</dt>
+                                    <dd th:text="${profil.parcours.niveauEtude}">M2</dd>
+                                </th:block>
+                                <dt>Options suivies</dt>
+                                <dd>
+                                    <span class="badge badge-option me-1" th:each="o : ${profil.parcours.listeOptions}" th:text="${o}">IHM</span>
+                                </dd>
+                                <dt>Professeur référent</dt>
+                                <dd th:text="${profil.parcours.professeurReferent}">M. Dupont</dd>
+                            </dl>
+                        </div>
+                    </section>
+
+                    <section class="card mb-4" aria-labelledby="titre-contact">
+                        <div class="card-body">
+                            <h2 id="titre-contact" class="h6 section-titre"><i class="bi bi-envelope" aria-hidden="true"></i> Contact</h2>
+                            <a class="small text-break" th:href="'mailto:' + ${profil.email}" th:text="${profil.email}">email</a>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ===== Publications du membre ===== -->
+            <section aria-labelledby="titre-publications">
+                <h2 id="titre-publications" class="h5 mb-3"
+                    th:text="${estMoi} ? 'Mes publications' : ('Publications de ' + ${profil.prenom})">Publications</h2>
+                <div id="liste-publications">
+                    <th:block th:each="pub : ${publications}">
+                        <article th:replace="~{fragments/publication :: carte}"></article>
+                    </th:block>
+                    <div th:if="${publications.isEmpty()}" class="etat-vide js-etat-vide">
+                        <i class="bi bi-newspaper" aria-hidden="true"></i>
+                        <p class="text-muted mb-2">Aucune publication pour le moment.</p>
+                        <a th:if="${estMoi}" th:href="@{/feed}" class="btn btn-sm btn-outline-uga">Créer mon premier post</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/publication :: modale-suppression}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/feed.js}"></script>
+</body>
+</html>

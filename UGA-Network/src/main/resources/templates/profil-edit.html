@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Éditer le profil')}"></head>
+<body class="page-app">
+<nav th:replace="~{fragments/layout :: navbar('profil')}"></nav>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="container-xl py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="Fil d’Ariane" class="mb-2">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a th:href="@{/profil/{id}(id=${moi.id})}">Mon profil</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Éditer le profil</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-1">Éditer le profil</h1>
+                    <p class="text-muted">Les champs marqués d’un <span class="requis">*</span> sont obligatoires.</p>
+
+                    <div th:if="${#fields.hasErrors('${form.*}')}" class="alert alert-danger d-flex gap-2" role="alert">
+                        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                        <span>L’enregistrement n’a pas été effectué : corrigez les champs indiqués en rouge puis réessayez.</span>
+                    </div>
+
+                    <form th:action="@{/profil/edit}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate id="form-profil">
+
+                        <!-- Photo de profil -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div id="avatar-actuel">
+                                <th:block th:replace="~{fragments/layout :: avatar(${moi}, 'xl')}"></th:block>
+                            </div>
+                            <img id="avatar-apercu" class="avatar avatar-xl d-none" src="" alt="Aperçu de la nouvelle photo">
+                            <div>
+                                <label for="avatar" class="btn btn-sm btn-outline-secondary mb-1 label-fichier">
+                                    <i class="bi bi-camera" aria-hidden="true"></i> Changer la photo
+                                </label>
+                                <input type="file" id="avatar" name="avatar" class="visually-hidden"
+                                       accept="image/png,image/jpeg,image/webp" aria-describedby="aide-avatar">
+                                <div class="form-text" id="aide-avatar">PNG, JPG, WEBP - Max 5 Mo</div>
+                                <div class="text-danger small" id="erreur-avatar"
+                                     th:text="${#fields.hasErrors('avatar')} ? ${#fields.errors('avatar')[0]} : ''" role="alert"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="prenom" class="form-label">Prénom <span class="requis">*</span></label>
+                                <input type="text" class="form-control" id="prenom" th:field="*{prenom}"
+                                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{prenom}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nom" class="form-label">Nom <span class="requis">*</span></label>
+                                <input type="text" class="form-control" id="nom" th:field="*{nom}"
+                                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{nom}"></div>
+                            </div>
+
+                            <!-- Champs professionnels : uniquement pour les anciens diplômés -->
+                            <th:block th:if="${moi.ancien}">
+                                <div class="col-md-6">
+                                    <label for="posteActuel" class="form-label">Poste actuel <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="posteActuel" th:field="*{posteActuel}"
+                                           placeholder="Ex : Développeur Java"
+                                           th:classappend="${#fields.hasErrors('posteActuel')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{posteActuel}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="entrepriseActuelle" class="form-label">Entreprise actuelle <span class="requis">*</span></label>
+                                    <input type="text" class="form-control" id="entrepriseActuelle" th:field="*{entrepriseActuelle}"
+                                           placeholder="Ex : Capgemini"
+                                           th:classappend="${#fields.hasErrors('entrepriseActuelle')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{entrepriseActuelle}"></div>
+                                </div>
+                            </th:block>
+
+                            <div class="col-12">
+                                <label for="bio" class="form-label">Bio</label>
+                                <textarea class="form-control" id="bio" th:field="*{bio}" rows="4" maxlength="500"
+                                          placeholder="Présentez-vous en quelques lignes : parcours, centres d’intérêt, ce que vous recherchez…"
+                                          data-compteur="bio-compteur"
+                                          th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"></textarea>
+                                <div class="d-flex justify-content-between">
+                                    <div class="invalid-feedback d-block" th:errors="*{bio}"></div>
+                                    <small class="text-muted ms-auto"><span id="bio-compteur">0</span> / 500</small>
+                                </div>
+                            </div>
+
+                            <!-- Compétences sous forme d'étiquettes -->
+                            <div class="col-12">
+                                <label for="nouvelle-competence" class="form-label">Compétences</label>
+                                <input type="hidden" id="competences" th:field="*{competences}">
+                                <div id="liste-competences" class="d-flex flex-wrap gap-2 mb-2" aria-live="polite"></div>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="nouvelle-competence" maxlength="60"
+                                           placeholder="Ex : Développement Spring Boot" aria-describedby="aide-competences">
+                                    <button class="btn btn-outline-uga" type="button" id="btn-ajouter-competence">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter
+                                    </button>
+                                </div>
+                                <div class="form-text" id="aide-competences">Appuyez sur Entrée ou sur « Ajouter ». Cliquez sur × pour retirer une compétence.</div>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('competences')}" th:errors="*{competences}"></div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <!-- Contrôle explicite : possibilité d'annuler l'édition -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/profil/{id}(id=${moi.id})}" class="btn btn-outline-secondary">Annuler</a>
+                            <button type="submit" class="btn btn-uga"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Sauvegarder les modifications</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/profil-edit.js}"></script>
+</body>
+</html>
