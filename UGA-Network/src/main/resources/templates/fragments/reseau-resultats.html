@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Zone des résultats du Réseau UGA. Variable attendue : "profils". -->
+<div th:fragment="resultats" id="resultats">
+
+    <!-- Succès : bandeau + cartes cliquables -->
+    <th:block th:unless="${profils.isEmpty()}">
+        <div class="bandeau-resultats" role="status">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <strong th:text="${profils.size()}">3</strong> profil(s) trouvé(s)
+        </div>
+
+        <div class="row g-3">
+            <div class="col-sm-6 col-xl-4" th:each="u : ${profils}">
+                <article class="card carte-profil h-100">
+                    <div class="card-body d-flex flex-column text-center">
+                        <div class="mx-auto mb-2">
+                            <th:block th:replace="~{fragments/layout :: avatar(${u}, 'lg')}"></th:block>
+                        </div>
+                        <h3 class="h6 mb-1">
+                            <!-- stretched-link : toute la carte est cliquable -->
+                            <a class="stretched-link lien-nom" th:href="@{/profil/{id}(id=${u.id})}" th:text="${u.nomComplet}">Nom</a>
+                        </h3>
+                        <div class="mb-2"><span th:replace="~{fragments/layout :: badge-statut(${u})}"></span></div>
+                        <p class="small text-muted mb-1" th:if="${u.parcours != null}">
+                            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                            <span th:text="${u.parcours.filiere}">Informatique</span> ·
+                            Promo <span th:text="${u.parcours.anneePromotion}">2023</span>
+                        </p>
+                        <p class="small mb-1" th:if="${u.ancien and u.posteActuel != null}">
+                            <i class="bi bi-briefcase" aria-hidden="true"></i>
+                            <span th:text="${u.posteActuel}">Poste</span>
+                            <th:block th:if="${u.entrepriseActuelle != null}"> chez <strong th:text="${u.entrepriseActuelle}">Entreprise</strong></th:block>
+                        </p>
+                        <p class="small mb-1" th:if="${u.etudiant and u.parcours != null and u.parcours.niveauEtude != null}">
+                            <i class="bi bi-book" aria-hidden="true"></i>
+                            Étudiant en <span th:text="${u.parcours.niveauEtude}">M2</span>
+                        </p>
+                        <p class="small text-muted mb-2" th:if="${u.parcours != null}">
+                            <i class="bi bi-person-badge" aria-hidden="true"></i>
+                            Réf. : <span th:text="${u.parcours.professeurReferent}">M. Dupont</span>
+                        </p>
+                        <div class="mt-auto pt-2">
+                            <!-- position-relative + z-index : le bouton reste cliquable au-dessus du lien étendu -->
+                            <a class="btn btn-sm btn-outline-uga btn-au-dessus" th:href="@{/messages/{id}(id=${u.id})}">
+                                <i class="bi bi-chat-dots" aria-hidden="true"></i> Envoyer un message
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- Aucun résultat : message bienveillant + bouton de réinitialisation -->
+    <div th:if="${profils.isEmpty()}" class="etat-vide" role="status">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">Aucun profil ne correspond à cette recherche très précise.</p>
+        <p class="text-muted">Essayez d’élargir vos critères.</p>
+        <a th:href="@{/reseau}" class="btn btn-coral js-reinitialiser">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Réinitialiser les filtres
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

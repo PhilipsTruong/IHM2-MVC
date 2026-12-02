@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Réseau UGA')}"></head>
+<body class="page-app">
+<nav th:replace="~{fragments/layout :: navbar('reseau')}"></nav>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="container-xl py-4">
+    <header class="mb-4">
+        <h1 class="h3 mb-1">Réseau UGA</h1>
+        <p class="text-muted mb-0">Retrouvez étudiants et anciens diplômés selon leur parcours : filière, promo, options, professeur référent.</p>
+    </header>
+
+    <div class="row g-4">
+        <!-- ===================== Panneau de filtres combinables ===================== -->
+        <aside class="col-lg-3" aria-labelledby="titre-filtres">
+            <form id="form-recherche" class="card carte-filtres sticky-colonne" th:action="@{/reseau}" method="get" role="search">
+                <div class="card-body">
+                    <h2 id="titre-filtres" class="h6 section-titre"><i class="bi bi-funnel" aria-hidden="true"></i> Filtres</h2>
+
+                    <div class="mb-3">
+                        <label for="f-q" class="form-label small fw-semibold">Mot-clé</label>
+                        <input type="search" class="form-control form-control-sm" id="f-q" name="q" th:value="${recherche.q}"
+                               placeholder="Nom, compétence, entreprise…">
+                    </div>
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label small fw-semibold">Statut</legend>
+                        <div class="btn-group btn-group-sm w-100 groupe-statut" role="group">
+                            <input type="radio" class="btn-check" name="statut" id="f-statut-tous" value=""
+                                   th:checked="${recherche.statut == null or recherche.statut == ''}">
+                            <label class="btn btn-outline-uga" for="f-statut-tous">Tous</label>
+                            <input type="radio" class="btn-check" name="statut" id="f-statut-etudiant" value="ETUDIANT"
+                                   th:checked="${recherche.statut == 'ETUDIANT'}">
+                            <label class="btn btn-outline-uga" for="f-statut-etudiant">Étudiants</label>
+                            <input type="radio" class="btn-check" name="statut" id="f-statut-ancien" value="ANCIEN_DIPLOME"
+                                   th:checked="${recherche.statut == 'ANCIEN_DIPLOME'}">
+                            <label class="btn btn-outline-uga" for="f-statut-ancien">Anciens</label>
+                        </div>
+                    </fieldset>
+
+                    <div class="mb-3">
+                        <label for="f-filiere" class="form-label small fw-semibold">Filière</label>
+                        <select class="form-select form-select-sm" id="f-filiere" name="filiere">
+                            <option value="">Toutes les filières</option>
+                            <option th:each="f : ${@referentiel.filieres}" th:value="${f}" th:text="${f}"
+                                    th:selected="${f == recherche.filiere}">Informatique</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="f-annee" class="form-label small fw-semibold">Année de promotion</label>
+                        <select class="form-select form-select-sm" id="f-annee" name="annee">
+                            <option value="">Toutes les années</option>
+                            <option th:each="a : ${@referentiel.annees}" th:value="${a}" th:text="${a}"
+                                    th:selected="${a == recherche.annee}">2023</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="f-option" class="form-label small fw-semibold">Option suivie</label>
+                        <select class="form-select form-select-sm" id="f-option" name="option">
+                            <option value="">Toutes les options</option>
+                            <option th:each="o : ${@referentiel.options}" th:value="${o}" th:text="${o}"
+                                    th:selected="${o == recherche.option}">IHM</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="f-professeur" class="form-label small fw-semibold">Professeur référent</label>
+                        <!-- datalist = autocomplétion native du navigateur -->
+                        <input type="text" class="form-control form-control-sm" id="f-professeur" name="professeur"
+                               list="liste-professeurs" th:value="${recherche.professeur}"
+                               placeholder="Ex : M. Dupont" autocomplete="off">
+                        <datalist id="liste-professeurs">
+                            <option th:each="p : ${professeurs}" th:value="${p}"></option>
+                        </datalist>
+                    </div>
+
+                    <button type="submit" class="btn btn-uga w-100" id="btn-rechercher">
+                        <i class="bi bi-search me-1" aria-hidden="true"></i>Rechercher
+                    </button>
+                    <a th:href="@{/reseau}" class="btn btn-link btn-sm w-100 mt-1 js-reinitialiser">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Réinitialiser les filtres
+                    </a>
+                    <p class="small text-muted mt-2 mb-0"><i class="bi bi-keyboard" aria-hidden="true"></i> Appuyez sur Entrée pour lancer la recherche.</p>
+                </div>
+            </form>
+        </aside>
+
+        <!-- ===================== Résultats (mis à jour en Fetch) ===================== -->
+        <section class="col-lg-9" aria-label="Résultats de la recherche">
+            <div id="zone-resultats" aria-live="polite">
+                <div th:replace="~{fragments/reseau-resultats :: resultats}"></div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/reseau.js}"></script>
+</body>
+</html>
